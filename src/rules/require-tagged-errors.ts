@@ -1,7 +1,7 @@
 import { AST_NODE_TYPES, ESLintUtils, type TSESTree } from "@typescript-eslint/utils";
 import type * as ts from "typescript";
 
-import { createRule } from "../util/create-rule.js";
+import { createRule, type SafeFunctionsRule } from "../util/create-rule.js";
 import { errorTagsOf, isResultType } from "../util/result-type.js";
 import type { FunctionNode } from "../util/scope.js";
 
@@ -17,7 +17,7 @@ const TAG_POSITION = new Map<string, number>([
   ["ErrResult", 0],
 ]);
 
-export default createRule<Options, MessageIds>({
+const rule: SafeFunctionsRule<Options, MessageIds> = createRule({
   name: "require-tagged-errors",
   meta: {
     type: "problem",
@@ -146,6 +146,8 @@ export default createRule<Options, MessageIds>({
     };
   },
 });
+
+export default rule;
 
 function nameTarget(node: FunctionNode): TSESTree.Node {
   return node.type === AST_NODE_TYPES.FunctionDeclaration && node.id

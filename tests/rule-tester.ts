@@ -9,10 +9,12 @@ RuleTester.describe = describe;
 RuleTester.it = it;
 RuleTester.itOnly = it.only;
 
-export const FIXTURES = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "fixtures",
-);
+const TESTS_DIR = path.dirname(fileURLToPath(import.meta.url));
+
+/** Repository root — where package.json and jsr.json live. */
+export const ROOT = path.join(TESTS_DIR, "..");
+
+export const FIXTURES = path.join(TESTS_DIR, "fixtures");
 
 export function makeRuleTester(): RuleTester {
   return new RuleTester({

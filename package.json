@@ -1,6 +1,6 @@
 {
   "name": "@campfhir/safe-functions",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Enforce Result-based error handling in TypeScript projects. No unhandled throws, no naked promises.",
   "license": "MIT",
   "type": "module",

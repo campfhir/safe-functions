@@ -1,7 +1,7 @@
 import { AST_NODE_TYPES, ESLintUtils, type TSESTree } from "@typescript-eslint/utils";
 import type * as ts from "typescript";
 
-import { createRule } from "../util/create-rule.js";
+import { createRule, type SafeFunctionsRule } from "../util/create-rule.js";
 import { isPromiseLike, isResultType } from "../util/result-type.js";
 import {
   describeFunction,
@@ -14,7 +14,7 @@ import {
 export type Options = [];
 export type MessageIds = "missingReturnType" | "nakedPromise" | "unwrappedAwait";
 
-export default createRule<Options, MessageIds>({
+const rule: SafeFunctionsRule<Options, MessageIds> = createRule({
   name: "no-unwrapped-async",
   meta: {
     type: "problem",
@@ -126,6 +126,8 @@ export default createRule<Options, MessageIds>({
     };
   },
 });
+
+export default rule;
 
 function unwrapParens(node: TSESTree.Expression): TSESTree.Expression {
   let current = node;

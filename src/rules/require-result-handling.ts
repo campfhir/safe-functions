@@ -1,7 +1,7 @@
 import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
 import type * as ts from "typescript";
 
-import { createRule } from "../util/create-rule.js";
+import { createRule, type SafeFunctionsRule } from "../util/create-rule.js";
 import {
   isErrShape,
   isOkShape,
@@ -18,7 +18,7 @@ export type MessageIds = "unhandledAccess" | "unusedResult" | "floatingAsyncResu
  * `ok` check guards this path. That gets `if`, `!`, ternary, `switch`, early
  * return, and user-defined type guards (`isOk`) for free.
  */
-export default createRule<Options, MessageIds>({
+const rule: SafeFunctionsRule<Options, MessageIds> = createRule({
   name: "require-result-handling",
   meta: {
     type: "problem",
@@ -103,3 +103,5 @@ export default createRule<Options, MessageIds>({
     };
   },
 });
+
+export default rule;

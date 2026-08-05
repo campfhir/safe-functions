@@ -3,7 +3,7 @@ import * as path from "node:path";
 import { AST_NODE_TYPES, ESLintUtils, type TSESTree } from "@typescript-eslint/utils";
 import { minimatch } from "minimatch";
 
-import { createRule } from "../util/create-rule.js";
+import { createRule, type SafeFunctionsRule } from "../util/create-rule.js";
 import {
   enclosingFunction,
   isCaughtLocally,
@@ -38,7 +38,7 @@ function matchesAllow(
   );
 }
 
-export default createRule<Options, MessageIds>({
+const rule: SafeFunctionsRule<Options, MessageIds> = createRule({
   name: "no-throw",
   meta: {
     type: "problem",
@@ -129,3 +129,5 @@ export default createRule<Options, MessageIds>({
     };
   },
 });
+
+export default rule;

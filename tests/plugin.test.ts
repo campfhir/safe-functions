@@ -1,11 +1,19 @@
+import { readFileSync } from "node:fs";
 import * as path from "node:path";
 
 import { ESLint, type Linter } from "eslint";
 import tseslint from "typescript-eslint";
 import { describe, expect, it } from "vitest";
 
-import plugin, { configs, rules } from "../src/index.js";
-import { FIXTURES } from "./rule-tester.js";
+import plugin, { configs, meta, rules } from "../src/index.js";
+import { FIXTURES, ROOT } from "./rule-tester.js";
+
+function readJson(name: string): { name?: string; version?: string } {
+  return JSON.parse(readFileSync(path.join(ROOT, name), "utf8")) as {
+    name?: string;
+    version?: string;
+  };
+}
 
 const RULE_NAMES = [
   "no-throw",
@@ -13,6 +21,26 @@ const RULE_NAMES = [
   "require-result-handling",
   "require-tagged-errors",
 ] as const;
+
+describe("release metadata", () => {
+  // The version is declared in three places that no tool keeps in sync:
+  // package.json (npm), jsr.json (JSR), and plugin meta (what ESLint reports).
+  it("declares the same name and version for npm, JSR, and ESLint", () => {
+    const pkg = readJson("package.json");
+    const jsr = readJson("jsr.json");
+
+    // Anchor on the values actually read from disk so a failed read cannot make
+    // this pass vacuously (`undefined === undefined`).
+    expect(pkg.name).toBe("@campfhir/safe-functions");
+    expect(pkg.version).toMatch(/^\d+\.\d+\.\d+$/);
+
+    expect(jsr.name).toBe(pkg.name);
+    expect(meta.name).toBe(pkg.name);
+
+    expect(jsr.version).toBe(pkg.version);
+    expect(meta.version).toBe(pkg.version);
+  });
+});
 
 describe("plugin shape", () => {
   it("exports exactly the documented rules", () => {
