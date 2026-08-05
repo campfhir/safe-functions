@@ -130,6 +130,67 @@ export default tseslint.config({
 
 `recommended` is a migration on-ramp: the two rules that catch outright unsound code stay errors, while the two that are mostly signature hygiene warn.
 
+### Frameworks that dictate your signatures
+
+`no-unwrapped-async` requires async functions to return `AsyncResult`. Where a framework owns the signature, that is impossible to satisfy — a Next.js Server Component must return `Promise<JSX.Element>`, a route handler must return `Promise<Response>`. Enabled over `app/**`, the rule reports every one of them and can never be satisfied:
+
+```
+src/app/page.tsx   `Page` is async but has no return type annotation …   result/no-unwrapped-async
+src/app/route.ts   `GET` returns a naked `Promise<Response>` …            result/no-unwrapped-async
+```
+
+Scope the strict set to code whose signatures you own, and run only the framework-agnostic rules over the rest:
+
+```js
+const typeAware = { parser: tseslint.parser, parserOptions: { project: true } };
+
+export default [
+  // …your base config…
+
+  // Full strictness where you own the signatures.
+  {
+    files: ["src/lib/**/*.ts", "src/server/**/*.ts"],
+    languageOptions: typeAware,
+    plugins: { result },
+    rules: {
+      "result/no-throw": "error",
+      "result/no-unwrapped-async": "error",
+      "result/require-result-handling": "error",
+      "result/require-tagged-errors": "error",
+    },
+  },
+
+  // UI code: only the rules that don't fight async components.
+  {
+    files: ["src/app/**/*.ts", "src/app/**/*.tsx", "src/components/**/*.tsx"],
+    languageOptions: typeAware,
+    plugins: { result },
+    rules: {
+      "result/no-throw": "error",
+      "result/require-result-handling": "error",
+    },
+  },
+];
+```
+
+`no-throw` still does useful work in UI code: it reports the *call* into a throwing library function, pointing at where the fix belongs. Once that function returns a `Result`, an async component consuming it is clean under both ESLint and `tsc`:
+
+```tsx
+export default async function Page() {
+  const r = await getUser("1");
+  if (!r.ok) return <div>failed: {r.err.type}</div>;
+  return <div>{r.val.name}</div>;
+}
+```
+
+**Pick one registration style.** Do not combine `{ ...result.configs.strict }` with `plugins: { result }` on overlapping globs — the preset registers the inner plugin object while `result` is the default export, and ESLint rejects the mismatch:
+
+```
+ConfigError: Key "plugins": Cannot redefine plugin "result".
+```
+
+Multi-block setups like the one above should use `plugins: { result }` throughout, listing rules explicitly.
+
 ## Rules
 
 ### `result/no-unwrapped-async`

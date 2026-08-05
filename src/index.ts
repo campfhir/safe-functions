@@ -14,7 +14,7 @@ const rules = {
 
 const meta = {
   name: "@campfhir/safe-functions",
-  version: "0.1.2",
+  version: "0.1.3",
 } as const;
 
 /** The plugin object, for `plugins: { result }` in a flat config. */
