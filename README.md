@@ -79,6 +79,7 @@ export default tseslint.config(
   {
     files: ["src/**/*.ts"],
     languageOptions: {
+      parser: tseslint.parser,
       parserOptions: {
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
@@ -95,15 +96,30 @@ export default tseslint.config(
 );
 ```
 
-Or use a shipped preset. Presets set rules only — you still supply the `files` scope and the type-aware `languageOptions`, since the rules cannot run without a program:
+`languageOptions.parser` is required. This plugin ships no parser of its own, so without it ESLint falls back to `espree` and every TypeScript file fails to parse (`Parsing error: Unexpected token {`).
+
+Or use a shipped preset. Presets set `plugins` and `rules` only — you supply the `files` scope, the parser, and the `parserOptions`, since the rules cannot run without a program:
 
 ```js
 export default tseslint.config({
   files: ["src/**/*.ts"],
   languageOptions: {
+    parser: tseslint.parser,
     parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
   },
   extends: [result.configs.strict],
+});
+```
+
+If you already extend a type-checked base config, that sets the parser for you — scope both to the same `files` block and drop the explicit `parser`:
+
+```js
+export default tseslint.config({
+  files: ["src/**/*.ts"],
+  extends: [...tseslint.configs.recommendedTypeChecked, result.configs.strict],
+  languageOptions: {
+    parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+  },
 });
 ```
 

@@ -14,16 +14,20 @@ const rules = {
 
 const meta = {
   name: "@campfhir/safe-functions",
-  version: "0.1.1",
+  version: "0.1.2",
 } as const;
 
 /** The plugin object, for `plugins: { result }` in a flat config. */
 const plugin = { meta, rules };
 
 /**
- * All four rules as errors. Note this preset only sets rules — you still supply
- * `languageOptions.parserOptions.projectService` and a `files` scope, since the
- * rules cannot run without type information.
+ * All four rules as errors.
+ *
+ * This preset sets `plugins` and `rules` only. You still supply a `files` scope,
+ * `languageOptions.parser` (this package ships none — without it ESLint falls
+ * back to espree and no TypeScript parses), and
+ * `languageOptions.parserOptions.projectService`, since the rules cannot run
+ * without type information.
  */
 const strict: TSESLint.FlatConfig.Config = {
   name: "safe-functions/strict",

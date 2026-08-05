@@ -1,6 +1,6 @@
 {
   "name": "@campfhir/safe-functions",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Enforce Result-based error handling in TypeScript projects. No unhandled throws, no naked promises.",
   "license": "MIT",
   "type": "module",
@@ -59,7 +59,7 @@
     "minimatch": "^10.0.1"
   },
   "peerDependencies": {
-    "eslint": "^8.57.0 || ^9.0.0",
+    "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0",
     "typescript": ">=5.0.0"
   },
   "devDependencies": {
