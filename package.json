@@ -4,6 +4,17 @@
   "description": "Enforce Result-based error handling in TypeScript projects. No unhandled throws, no naked promises.",
   "license": "MIT",
   "type": "module",
+  "homepage": "https://github.com/campfhir/safe-functions#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/campfhir/safe-functions.git"
+  },
+  "bugs": {
+    "url": "https://github.com/campfhir/safe-functions/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "keywords": [
     "eslint",
     "eslintplugin",
