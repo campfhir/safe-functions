@@ -6,7 +6,7 @@
  * bring their own `Result` module. Alias names are used only as a fast path.
  */
 
-import type * as ts from "typescript";
+import * as ts from "typescript";
 
 // `AsyncResult` is deliberately absent: a promise *of* a Result is not itself a
 // Result, and conflating them would let floating promises pass as handled.
@@ -68,8 +68,8 @@ export function isErrShape(type: ts.Type, checker: ts.TypeChecker): boolean {
  * optional `?: never` (which the checker reports as `undefined`).
  */
 function isAbsent(type: ts.Type): boolean {
-  // Never | Undefined
-  return parts(type).every((part) => (part.flags & (131072 | 32768)) !== 0);
+  const absent = ts.TypeFlags.Never | ts.TypeFlags.Undefined;
+  return parts(type).every((part) => (part.flags & absent) !== 0);
 }
 
 /**
@@ -99,8 +99,9 @@ export function isResultType(type: ts.Type, checker: ts.TypeChecker): boolean {
 }
 
 function isNullishOrNever(type: ts.Type): boolean {
-  // Undefined | Null | Never
-  return (type.flags & (32768 | 65536 | 131072)) !== 0;
+  const nullishOrNever =
+    ts.TypeFlags.Undefined | ts.TypeFlags.Null | ts.TypeFlags.Never;
+  return (type.flags & nullishOrNever) !== 0;
 }
 
 /** True when `type` is a `Result`, or a promise resolving to one. */
