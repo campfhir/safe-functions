@@ -97,6 +97,9 @@ describe("end to end through ESLint with the strict preset", () => {
         parserOptions: {
           project: "./tsconfig.json",
           tsconfigRootDir: FIXTURES,
+          // With CI=true the parser builds one program and reuses it, so
+          // every lintText call after the first would see stale types.
+          disallowAutomaticSingleRunInference: true,
         },
       },
       ...configs.strict,
