@@ -1,10 +1,12 @@
 name: Publish
 
-# Publishes to npm when a version tag (e.g. v0.2.0) is pushed.
+# Stages a release on npm when a version tag (e.g. v0.2.0) is pushed, or
+# when run by hand. A maintainer then approves the staged version on npm.
 # Auth is npm trusted publishing (OIDC), so there is no token secret.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,6 +27,7 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
       - name: Check tag matches package.json version
+        if: github.ref_type == 'tag'
         run: |
           version="v$(node -p "require('./package.json').version")"
           if [ "$version" != "$GITHUB_REF_NAME" ]; then
@@ -35,5 +38,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
-      # prepublishOnly runs the build.
-      - run: npm publish
+      - run: pnpm build
+      - run: npm stage publish
